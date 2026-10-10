@@ -3,169 +3,203 @@
                         displayName = "Mount";
                         condition = "[_target, _player] call btspk_common_fnc_canControl";
                         statement = "";
+                        exceptions[] = {"isNotInside", "isNotSitting"};
                         class GVAR(mtBackpack) {
                             displayName = "On my body";
                             condition = "(isNull (_player getVariable ['btspk_clippedSpeaker', objNull]) || {(_player getVariable ['btspk_clippedSpeaker', objNull]) == _target}) && {backpack _player != '' || {_target isKindOf 'btspk_party'}}";
                             statement = "";
+                            exceptions[] = {"isNotInside", "isNotSitting"};
                             class GVAR(mtb_back) {
                                 displayName = "Back";
                                 condition = "true";
                                 statement = "[_target, _player, 'mount', ['backpack', 'back']] call btspk_speaker_fnc_send";
+                                exceptions[] = {"isNotInside", "isNotSitting"};
                             };
                             class GVAR(mtb_side) {
                                 displayName = "Side (hip)";
                                 condition = "!(_target isKindOf 'btspk_party')";
                                 statement = "[_target, _player, 'mount', ['backpack', 'side']] call btspk_speaker_fnc_send";
+                                exceptions[] = {"isNotInside", "isNotSitting"};
                             };
                             class GVAR(mtb_under) {
                                 displayName = "Under the backpack";
                                 condition = "!(_target isKindOf 'btspk_party')";
                                 statement = "[_target, _player, 'mount', ['backpack', 'under']] call btspk_speaker_fnc_send";
+                                exceptions[] = {"isNotInside", "isNotSitting"};
                             };
                         };
                         class GVAR(mtVehicle) {
                             displayName = "On a vehicle (within 6 m)";
                             condition = "!(!isNull (_target getVariable ['btspk_clippedTo', objNull]))";
                             statement = "";
+                            exceptions[] = {"isNotInside", "isNotSitting"};
                             class GVAR(mtv_roof) {
                                 displayName = "Roof";
                                 condition = "true";
                                 statement = "[_target, _player, 'mount', ['vehicle', 'roof']] call btspk_speaker_fnc_send";
+                                exceptions[] = {"isNotInside", "isNotSitting"};
                             };
                             class GVAR(mtv_inside) {
                                 displayName = "Inside (floor / seat)";
                                 condition = "true";
                                 statement = "[_target, _player, 'mount', ['vehicle', 'inside']] call btspk_speaker_fnc_send";
+                                exceptions[] = {"isNotInside", "isNotSitting"};
                             };
                             class GVAR(mtv_rear) {
                                 displayName = "Rear";
                                 condition = "true";
                                 statement = "[_target, _player, 'mount', ['vehicle', 'rear']] call btspk_speaker_fnc_send";
+                                exceptions[] = {"isNotInside", "isNotSitting"};
                             };
                             class GVAR(mtv_front) {
                                 displayName = "Front / hood";
                                 condition = "true";
                                 statement = "[_target, _player, 'mount', ['vehicle', 'front']] call btspk_speaker_fnc_send";
+                                exceptions[] = {"isNotInside", "isNotSitting"};
                             };
                             class GVAR(mtv_left) {
                                 displayName = "Left side";
                                 condition = "true";
                                 statement = "[_target, _player, 'mount', ['vehicle', 'left']] call btspk_speaker_fnc_send";
+                                exceptions[] = {"isNotInside", "isNotSitting"};
                             };
                             class GVAR(mtv_right) {
                                 displayName = "Right side";
                                 condition = "true";
                                 statement = "[_target, _player, 'mount', ['vehicle', 'right']] call btspk_speaker_fnc_send";
+                                exceptions[] = {"isNotInside", "isNotSitting"};
                             };
                         };
                         class GVAR(mtPosBody) {
                             displayName = "Move on my body";
                             condition = "!isNull (_target getVariable ['btspk_clippedTo', objNull])";
                             statement = "";
+                            exceptions[] = {"isNotInside", "isNotSitting"};
                             class GVAR(mtpb_back) {
                                 displayName = "Back";
                                 condition = "true";
                                 statement = "[_target, _player, 'mountPos', ['back']] call btspk_speaker_fnc_send";
+                                exceptions[] = {"isNotInside", "isNotSitting"};
                             };
                             class GVAR(mtpb_side) {
                                 displayName = "Side (hip)";
                                 condition = "!(_target isKindOf 'btspk_party')";
                                 statement = "[_target, _player, 'mountPos', ['side']] call btspk_speaker_fnc_send";
+                                exceptions[] = {"isNotInside", "isNotSitting"};
                             };
                             class GVAR(mtpb_under) {
                                 displayName = "Under the backpack";
                                 condition = "!(_target isKindOf 'btspk_party')";
                                 statement = "[_target, _player, 'mountPos', ['under']] call btspk_speaker_fnc_send";
+                                exceptions[] = {"isNotInside", "isNotSitting"};
                             };
                         };
                         class GVAR(mtPosVehicle) {
                             displayName = "Move on the vehicle";
                             condition = "!isNull (_target getVariable ['btspk_mountedOn', objNull])";
                             statement = "";
+                            exceptions[] = {"isNotInside", "isNotSitting"};
                             class GVAR(mtpv_roof) {
                                 displayName = "Roof";
                                 condition = "true";
                                 statement = "[_target, _player, 'mountPos', ['roof']] call btspk_speaker_fnc_send";
+                                exceptions[] = {"isNotInside", "isNotSitting"};
                             };
                             class GVAR(mtpv_inside) {
                                 displayName = "Inside (floor / seat)";
                                 condition = "true";
                                 statement = "[_target, _player, 'mountPos', ['inside']] call btspk_speaker_fnc_send";
+                                exceptions[] = {"isNotInside", "isNotSitting"};
                             };
                             class GVAR(mtpv_rear) {
                                 displayName = "Rear";
                                 condition = "true";
                                 statement = "[_target, _player, 'mountPos', ['rear']] call btspk_speaker_fnc_send";
+                                exceptions[] = {"isNotInside", "isNotSitting"};
                             };
                             class GVAR(mtpv_front) {
                                 displayName = "Front / hood";
                                 condition = "true";
                                 statement = "[_target, _player, 'mountPos', ['front']] call btspk_speaker_fnc_send";
+                                exceptions[] = {"isNotInside", "isNotSitting"};
                             };
                             class GVAR(mtpv_left) {
                                 displayName = "Left side";
                                 condition = "true";
                                 statement = "[_target, _player, 'mountPos', ['left']] call btspk_speaker_fnc_send";
+                                exceptions[] = {"isNotInside", "isNotSitting"};
                             };
                             class GVAR(mtpv_right) {
                                 displayName = "Right side";
                                 condition = "true";
                                 statement = "[_target, _player, 'mountPos', ['right']] call btspk_speaker_fnc_send";
+                                exceptions[] = {"isNotInside", "isNotSitting"};
                             };
                         };
                         class GVAR(mtAdjust) {
                             displayName = "Adjust position";
                             condition = "(!isNull (_target getVariable ['btspk_clippedTo', objNull]) || {!isNull (_target getVariable ['btspk_mountedOn', objNull])})";
                             statement = "";
+                            exceptions[] = {"isNotInside", "isNotSitting"};
                             class GVAR(nudge_xp) {
                                 displayName = "X +";
                                 condition = "true";
                                 statement = "[_target, _player, 'nudge', ['x+']] call btspk_speaker_fnc_send";
+                                exceptions[] = {"isNotInside", "isNotSitting"};
                             };
                             class GVAR(nudge_xm) {
                                 displayName = "X -";
                                 condition = "true";
                                 statement = "[_target, _player, 'nudge', ['x-']] call btspk_speaker_fnc_send";
+                                exceptions[] = {"isNotInside", "isNotSitting"};
                             };
                             class GVAR(nudge_yp) {
                                 displayName = "Y +";
                                 condition = "true";
                                 statement = "[_target, _player, 'nudge', ['y+']] call btspk_speaker_fnc_send";
+                                exceptions[] = {"isNotInside", "isNotSitting"};
                             };
                             class GVAR(nudge_ym) {
                                 displayName = "Y -";
                                 condition = "true";
                                 statement = "[_target, _player, 'nudge', ['y-']] call btspk_speaker_fnc_send";
+                                exceptions[] = {"isNotInside", "isNotSitting"};
                             };
                             class GVAR(nudge_zp) {
                                 displayName = "Z +";
                                 condition = "true";
                                 statement = "[_target, _player, 'nudge', ['z+']] call btspk_speaker_fnc_send";
+                                exceptions[] = {"isNotInside", "isNotSitting"};
                             };
                             class GVAR(nudge_zm) {
                                 displayName = "Z -";
                                 condition = "true";
                                 statement = "[_target, _player, 'nudge', ['z-']] call btspk_speaker_fnc_send";
+                                exceptions[] = {"isNotInside", "isNotSitting"};
                             };
                             class GVAR(nudge_rp) {
                                 displayName = "Turn right";
                                 condition = "true";
                                 statement = "[_target, _player, 'nudge', ['r+']] call btspk_speaker_fnc_send";
+                                exceptions[] = {"isNotInside", "isNotSitting"};
                             };
                             class GVAR(nudge_rm) {
                                 displayName = "Turn left";
                                 condition = "true";
                                 statement = "[_target, _player, 'nudge', ['r-']] call btspk_speaker_fnc_send";
+                                exceptions[] = {"isNotInside", "isNotSitting"};
                             };
                         };
                         class GVAR(mtPrint) {
                             displayName = "Print config line (log + clipboard)";
                             condition = "(!isNull (_target getVariable ['btspk_clippedTo', objNull]) || {!isNull (_target getVariable ['btspk_mountedOn', objNull])})";
                             statement = "[_target] call btspk_speaker_fnc_printMount";
+                            exceptions[] = {"isNotInside", "isNotSitting"};
                         };
                         class GVAR(mtTakeOff) {
                             displayName = "Take off and put down";
                             condition = "(!isNull (_target getVariable ['btspk_clippedTo', objNull]) || {!isNull (_target getVariable ['btspk_mountedOn', objNull])})";
                             statement = "[_target, _player, 'unmount'] call btspk_speaker_fnc_send";
+                            exceptions[] = {"isNotInside", "isNotSitting"};
                         };
                     };

@@ -42,37 +42,44 @@ class CfgVehicles {
                 selection = "";
                 distance = 3;
                 condition = "true";
+                exceptions[] = {"isNotInside", "isNotSitting"};
 
                 class GVAR(menu) {
                     displayName = "Speaker";
                     condition = "true";
+                    exceptions[] = {"isNotInside", "isNotSitting"};
                     statement = "";
                     modifierFunction = QUOTE(_this call FUNC(modifyMenu));
 
                     class GVAR(play) {
                         displayName = "Play";
                         condition = "!(_target getVariable ['btspk_playing', false]) && {count getArray (configFile >> 'btspk_audio_playlist' >> 'tracks') > 0} && {[_target, _player] call btspk_common_fnc_canControl}";
+                        exceptions[] = {"isNotInside", "isNotSitting"};
                         statement = "[_target, _player, 'play'] call btspk_speaker_fnc_send";
                     };
                     class GVAR(stop) {
                         displayName = "Stop";
                         condition = "_target getVariable ['btspk_playing', false] && {[_target, _player] call btspk_common_fnc_canControl}";
+                        exceptions[] = {"isNotInside", "isNotSitting"};
                         statement = "[_target, _player, 'stop'] call btspk_speaker_fnc_send";
                     };
                     class GVAR(next) {
                         displayName = "Next song";
                         condition = "_target getVariable ['btspk_playing', false] && {[_target, _player] call btspk_common_fnc_canControl}";
+                        exceptions[] = {"isNotInside", "isNotSitting"};
                         statement = "[_target, _player, 'next'] call btspk_speaker_fnc_send";
                     };
                     class GVAR(prev) {
                         displayName = "Previous song";
                         condition = "_target getVariable ['btspk_playing', false] && {[_target, _player] call btspk_common_fnc_canControl}";
+                        exceptions[] = {"isNotInside", "isNotSitting"};
                         statement = "[_target, _player, 'prev'] call btspk_speaker_fnc_send";
                     };
 
                     class GVAR(playlist) {
                         displayName = "Pick a song";
                         condition = "count getArray (configFile >> 'btspk_audio_playlist' >> 'tracks') > 0 && {[_target, _player] call btspk_common_fnc_canControl}";
+                        exceptions[] = {"isNotInside", "isNotSitting"};
                         statement = "";
                         insertChildren = QUOTE(_this call FUNC(playlistChildren));
                     };
@@ -80,31 +87,37 @@ class CfgVehicles {
                     class GVAR(volume) {
                         displayName = "Volume";
                         condition = "[_target, _player] call btspk_common_fnc_canControl";
+                        exceptions[] = {"isNotInside", "isNotSitting"};
                         statement = "";
                         modifierFunction = QUOTE(_this call FUNC(modifyVolume));
                         class GVAR(volume1) {
                             displayName = "1 (quietest)";
                             condition = "true";
+                            exceptions[] = {"isNotInside", "isNotSitting"};
                             statement = "[_target, _player, 'volume', 1] call btspk_speaker_fnc_send";
                         };
                         class GVAR(volume2) {
                             displayName = "2";
                             condition = "true";
+                            exceptions[] = {"isNotInside", "isNotSitting"};
                             statement = "[_target, _player, 'volume', 2] call btspk_speaker_fnc_send";
                         };
                         class GVAR(volume3) {
                             displayName = "3";
                             condition = "true";
+                            exceptions[] = {"isNotInside", "isNotSitting"};
                             statement = "[_target, _player, 'volume', 3] call btspk_speaker_fnc_send";
                         };
                         class GVAR(volume4) {
                             displayName = "4 (normal)";
                             condition = "true";
+                            exceptions[] = {"isNotInside", "isNotSitting"};
                             statement = "[_target, _player, 'volume', 4] call btspk_speaker_fnc_send";
                         };
                         class GVAR(volume5) {
                             displayName = "5 (loudest)";
                             condition = "true";
+                            exceptions[] = {"isNotInside", "isNotSitting"};
                             statement = "[_target, _player, 'volume', 5] call btspk_speaker_fnc_send";
                         };
                     };
@@ -112,20 +125,24 @@ class CfgVehicles {
                     class GVAR(partyLink) {
                         displayName = "Party Link";
                         condition = "[_target, _player] call btspk_common_fnc_canControl";
+                        exceptions[] = {"isNotInside", "isNotSitting"};
                         statement = "";
                         class GVAR(link) {
                             displayName = "Link nearby speakers";
                             condition = "isNull (_target getVariable ['btspk_linkLeader', objNull])";
+                            exceptions[] = {"isNotInside", "isNotSitting"};
                             statement = "[_target, _player, 'link'] call btspk_speaker_fnc_send";
                         };
                         class GVAR(unlinkAll) {
                             displayName = "Unlink all";
                             condition = "(_target getVariable ['btspk_linkFollowers', []]) isNotEqualTo []";
+                            exceptions[] = {"isNotInside", "isNotSitting"};
                             statement = "[_target, _player, 'unlink'] call btspk_speaker_fnc_send";
                         };
                         class GVAR(unlinkThis) {
                             displayName = "Unlink this speaker";
                             condition = "!isNull (_target getVariable ['btspk_linkLeader', objNull])";
+                            exceptions[] = {"isNotInside", "isNotSitting"};
                             statement = "[_target, _player, 'unlink'] call btspk_speaker_fnc_send";
                         };
                     };
@@ -133,25 +150,30 @@ class CfgVehicles {
                     class GVAR(ownership) {
                         displayName = "Ownership";
                         condition = "btspk_common_controlMode == 0";
+                        exceptions[] = {"isNotInside", "isNotSitting"};
                         statement = "";
                         class GVAR(claim) {
                             displayName = "Claim speaker";
                             condition = "(_target getVariable ['btspk_owner', '']) == '' && {btspk_common_unownedMode == 0 || {[_player] call btspk_common_fnc_isAdmin}}";
+                            exceptions[] = {"isNotInside", "isNotSitting"};
                             statement = "[_target, _player, 'claim'] call btspk_speaker_fnc_send";
                         };
                         class GVAR(unlock) {
                             displayName = "Unlock (let anyone use it)";
                             condition = "(_target getVariable ['btspk_owner', '']) != '' && {_target getVariable ['btspk_locked', true]} && {(_target getVariable ['btspk_owner', '']) == getPlayerUID _player || {[_player] call btspk_common_fnc_isAdmin}}";
+                            exceptions[] = {"isNotInside", "isNotSitting"};
                             statement = "[_target, _player, 'unlock'] call btspk_speaker_fnc_send";
                         };
                         class GVAR(lock) {
                             displayName = "Lock to owner";
                             condition = "(_target getVariable ['btspk_owner', '']) != '' && {!(_target getVariable ['btspk_locked', true])} && {(_target getVariable ['btspk_owner', '']) == getPlayerUID _player || {[_player] call btspk_common_fnc_isAdmin}}";
+                            exceptions[] = {"isNotInside", "isNotSitting"};
                             statement = "[_target, _player, 'lock'] call btspk_speaker_fnc_send";
                         };
                         class GVAR(release) {
                             displayName = "Give up ownership";
                             condition = "(_target getVariable ['btspk_owner', '']) != '' && {(_target getVariable ['btspk_owner', '']) == getPlayerUID _player || {[_player] call btspk_common_fnc_isAdmin}}";
+                            exceptions[] = {"isNotInside", "isNotSitting"};
                             statement = "[_target, _player, 'release'] call btspk_speaker_fnc_send";
                         };
                     };
@@ -159,25 +181,30 @@ class CfgVehicles {
                     class GVAR(battery) {
                         displayName = "Check battery";
                         condition = "true";
+                        exceptions[] = {"isNotInside", "isNotSitting"};
                         statement = "[_target] call btspk_battery_fnc_check";
                     };
                     class GVAR(charging) {
                         displayName = "Charging";
                         condition = "btspk_battery_enabled && {[_target, _player] call btspk_common_fnc_canControl}";
+                        exceptions[] = {"isNotInside", "isNotSitting"};
                         statement = "";
                         class GVAR(plug) {
                             displayName = "Plug into generator";
                             condition = "isNull (_target getVariable ['btspk_generator', objNull])";
+                            exceptions[] = {"isNotInside", "isNotSitting"};
                             statement = QUOTE([ARR_6(3,[ARR_2(_target,_player)],{ [ARR_3(_this select 0 select 0,_this select 0 select 1,'plug')] call FUNC(send) },{},'Plugging in...',{ (_this select 0 select 1) distance (_this select 0 select 0) < 4 })] call ace_common_fnc_progressBar);
                         };
                         class GVAR(unplug) {
                             displayName = "Unplug from generator";
                             condition = "!isNull (_target getVariable ['btspk_generator', objNull])";
+                            exceptions[] = {"isNotInside", "isNotSitting"};
                             statement = "[_target, _player, 'unplug'] call btspk_speaker_fnc_send";
                         };
                         class GVAR(bank) {
                             displayName = "Use power bank";
                             condition = "'btspk_powerbank_mag' in magazines _player && {(_target getVariable ['btspk_bat', [1, 0, 0]] select 0) < 1 || {_target getVariable ['btspk_charging', ''] == ''}}";
+                            exceptions[] = {"isNotInside", "isNotSitting"};
                             statement = QUOTE([ARR_6(5,[ARR_2(_target,_player)],{ (_this select 0) call btspk_battery_fnc_useBank },{},'Charging from power bank...',{ (_this select 0 select 1) distance (_this select 0 select 0) < 4 })] call ace_common_fnc_progressBar);
                         };
                     };
@@ -187,22 +214,26 @@ class CfgVehicles {
                     class GVAR(pickup) {
                         displayName = "Pick up";
                         condition = "!(_target getVariable ['btspk_playing', false]) && {!(_target isKindOf 'btspk_party')} && {[_target, _player] call btspk_common_fnc_canControl} && {_player canAdd ['btspk_speaker_mag', 1]}";
+                        exceptions[] = {"isNotInside", "isNotSitting"};
                         statement = PICKUP_STATEMENT('pickup');
                     };
                     class GVAR(pickupStop) {
                         displayName = "Turn off and pick up";
                         condition = "_target getVariable ['btspk_playing', false] && {!(_target isKindOf 'btspk_party')} && {[_target, _player] call btspk_common_fnc_canControl} && {_player canAdd ['btspk_speaker_mag', 1]}";
+                        exceptions[] = {"isNotInside", "isNotSitting"};
                         statement = PICKUP_STATEMENT('pickup');
                     };
                     class GVAR(pickupKeep) {
                         displayName = "Pick up and keep playing";
                         condition = "_target getVariable ['btspk_playing', false] && {!(_target isKindOf 'btspk_party')} && {[_target, _player] call btspk_common_fnc_canControl} && {backpack _player != ''} && {isNull (_player getVariable ['btspk_clippedSpeaker', objNull])} && {isNull (_target getVariable ['btspk_clippedTo', objNull])}";
+                        exceptions[] = {"isNotInside", "isNotSitting"};
                         statement = PICKUP_STATEMENT('clip');
                     };
 
                     class GVAR(info) {
                         displayName = "Speaker info";
                         condition = "true";
+                        exceptions[] = {"isNotInside", "isNotSitting"};
                         statement = QUOTE(_target call FUNC(info));
                     };
                 };
@@ -333,6 +364,14 @@ class CfgVehicles {
                     statement = "[_player getVariable ['btspk_clippedSpeaker', objNull]] call btspk_battery_fnc_check";
                     exceptions[] = {"isNotInside", "isNotSitting", "isNotSwimming"};
                 };
+            };
+            // From a seat: control the speakers mounted on this vehicle without looking at them
+            class GVAR(vehicleMenu) {
+                displayName = "Speakers in this vehicle";
+                condition = "!isNull objectParent _player && {(attachedObjects objectParent _player) findIf {_x isKindOf 'btspk_speaker'} >= 0}";
+                statement = "";
+                insertChildren = QUOTE(_this call FUNC(vehicleChildren));
+                exceptions[] = {"isNotInside", "isNotSitting", "isNotSwimming"};
             };
             class GVAR(unclip) {
                 displayName = "Unclip speaker";

@@ -17,6 +17,8 @@ NUDGES = [("x+", "X +"), ("x-", "X -"), ("y+", "Y +"), ("y-", "Y -"), ("z+", "Z 
           ("r+", "Turn right"), ("r-", "Turn left")]
 
 SELF_EXCEPTIONS = 'exceptions[] = {"isNotInside", "isNotSitting", "isNotSwimming"};'
+TARGET_EXCEPTIONS = 'exceptions[] = {"isNotInside", "isNotSitting"};'  # usable from a vehicle seat
+DEFAULT_EXTRA = ""
 
 # Conditions for the menu on the speaker (_target is the speaker)
 T_CLIPPED = "!isNull (_target getVariable ['btspk_clippedTo', objNull])"
@@ -40,6 +42,7 @@ def action(indent, name, label, condition, statement, children="", extra="", mod
     ]
     if modifier:
         lines.append(f"{pad}    {modifier}")
+    extra = extra or DEFAULT_EXTRA
     if extra:
         lines.append(f"{pad}    {extra}")
     if children:
@@ -49,6 +52,8 @@ def action(indent, name, label, condition, statement, children="", extra="", mod
 
 
 def target_menu():
+    global DEFAULT_EXTRA
+    DEFAULT_EXTRA = TARGET_EXCEPTIONS
     i = 20
     out = []
 
@@ -79,6 +84,8 @@ def target_menu():
 
 
 def self_menu():
+    global DEFAULT_EXTRA
+    DEFAULT_EXTRA = ""
     i = 16
 
     def presets(prefix, items, kind, command):
