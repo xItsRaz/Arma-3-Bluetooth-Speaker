@@ -83,3 +83,19 @@
     0,
     { call FUNC(resyncAll) }
 ] call CBA_fnc_addSetting;
+
+[
+    QGVAR(aiHearing), "CHECKBOX",
+    ["AI hears the speakers", "Enemy AI near a playing speaker notices it and comes to investigate. Louder and bigger speakers are heard from further."],
+    ["Bluetooth Speaker", "AI"],
+    true,
+    1
+] call CBA_fnc_addSetting;
+
+[
+    QGVAR(aiHearingScale), "SLIDER",
+    ["AI hearing distance", "How far AI hears a speaker, as a share of the speaker's range at the volume it is set to. 0.5 = half of the range at volume 5."],
+    ["Bluetooth Speaker", "AI"],
+    [0.1, 2, 0.5, 1],
+    1
+] call CBA_fnc_addSetting;
