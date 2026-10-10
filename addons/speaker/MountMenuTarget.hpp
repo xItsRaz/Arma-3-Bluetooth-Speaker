@@ -32,6 +32,11 @@
                                 condition = "true";
                                 statement = "[_target, _player, 'mount', ['vehicle', 'roof']] call btspk_speaker_fnc_send";
                             };
+                            class GVAR(mtv_inside) {
+                                displayName = "Inside (floor / seat)";
+                                condition = "true";
+                                statement = "[_target, _player, 'mount', ['vehicle', 'inside']] call btspk_speaker_fnc_send";
+                            };
                             class GVAR(mtv_rear) {
                                 displayName = "Rear";
                                 condition = "true";
@@ -41,6 +46,16 @@
                                 displayName = "Front / hood";
                                 condition = "true";
                                 statement = "[_target, _player, 'mount', ['vehicle', 'front']] call btspk_speaker_fnc_send";
+                            };
+                            class GVAR(mtv_left) {
+                                displayName = "Left side";
+                                condition = "true";
+                                statement = "[_target, _player, 'mount', ['vehicle', 'left']] call btspk_speaker_fnc_send";
+                            };
+                            class GVAR(mtv_right) {
+                                displayName = "Right side";
+                                condition = "true";
+                                statement = "[_target, _player, 'mount', ['vehicle', 'right']] call btspk_speaker_fnc_send";
                             };
                         };
                         class GVAR(mtPosBody) {
@@ -72,6 +87,11 @@
                                 condition = "true";
                                 statement = "[_target, _player, 'mountPos', ['roof']] call btspk_speaker_fnc_send";
                             };
+                            class GVAR(mtpv_inside) {
+                                displayName = "Inside (floor / seat)";
+                                condition = "true";
+                                statement = "[_target, _player, 'mountPos', ['inside']] call btspk_speaker_fnc_send";
+                            };
                             class GVAR(mtpv_rear) {
                                 displayName = "Rear";
                                 condition = "true";
@@ -81,6 +101,16 @@
                                 displayName = "Front / hood";
                                 condition = "true";
                                 statement = "[_target, _player, 'mountPos', ['front']] call btspk_speaker_fnc_send";
+                            };
+                            class GVAR(mtpv_left) {
+                                displayName = "Left side";
+                                condition = "true";
+                                statement = "[_target, _player, 'mountPos', ['left']] call btspk_speaker_fnc_send";
+                            };
+                            class GVAR(mtpv_right) {
+                                displayName = "Right side";
+                                condition = "true";
+                                statement = "[_target, _player, 'mountPos', ['right']] call btspk_speaker_fnc_send";
                             };
                         };
                         class GVAR(mtAdjust) {
@@ -127,6 +157,11 @@
                                 condition = "true";
                                 statement = "[_target, _player, 'nudge', ['r-']] call btspk_speaker_fnc_send";
                             };
+                        };
+                        class GVAR(mtPrint) {
+                            displayName = "Print config line (log + clipboard)";
+                            condition = "(!isNull (_target getVariable ['btspk_clippedTo', objNull]) || {!isNull (_target getVariable ['btspk_mountedOn', objNull])})";
+                            statement = "[_target] call btspk_speaker_fnc_printMount";
                         };
                         class GVAR(mtTakeOff) {
                             displayName = "Take off and put down";

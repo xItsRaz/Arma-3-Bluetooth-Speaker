@@ -34,6 +34,12 @@
                             statement = "[_player, 'mount', ['vehicle', 'roof']] call btspk_speaker_fnc_clipped";
                             exceptions[] = {"isNotInside", "isNotSitting", "isNotSwimming"};
                         };
+                        class GVAR(cmv_inside) {
+                            displayName = "Inside (floor / seat)";
+                            condition = "true";
+                            statement = "[_player, 'mount', ['vehicle', 'inside']] call btspk_speaker_fnc_clipped";
+                            exceptions[] = {"isNotInside", "isNotSitting", "isNotSwimming"};
+                        };
                         class GVAR(cmv_rear) {
                             displayName = "Rear";
                             condition = "true";
@@ -44,6 +50,18 @@
                             displayName = "Front / hood";
                             condition = "true";
                             statement = "[_player, 'mount', ['vehicle', 'front']] call btspk_speaker_fnc_clipped";
+                            exceptions[] = {"isNotInside", "isNotSitting", "isNotSwimming"};
+                        };
+                        class GVAR(cmv_left) {
+                            displayName = "Left side";
+                            condition = "true";
+                            statement = "[_player, 'mount', ['vehicle', 'left']] call btspk_speaker_fnc_clipped";
+                            exceptions[] = {"isNotInside", "isNotSitting", "isNotSwimming"};
+                        };
+                        class GVAR(cmv_right) {
+                            displayName = "Right side";
+                            condition = "true";
+                            statement = "[_player, 'mount', ['vehicle', 'right']] call btspk_speaker_fnc_clipped";
                             exceptions[] = {"isNotInside", "isNotSitting", "isNotSwimming"};
                         };
                 };
@@ -100,4 +118,10 @@
                             statement = "[_player, 'nudge', ['r-']] call btspk_speaker_fnc_clipped";
                             exceptions[] = {"isNotInside", "isNotSitting", "isNotSwimming"};
                         };
+                };
+                class GVAR(cmPrint) {
+                    displayName = "Print config line (log + clipboard)";
+                    condition = "true";
+                    statement = "[(_player getVariable ['btspk_clippedSpeaker', objNull])] call btspk_speaker_fnc_printMount";
+                    exceptions[] = {"isNotInside", "isNotSitting", "isNotSwimming"};
                 };

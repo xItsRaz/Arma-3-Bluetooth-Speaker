@@ -3,7 +3,7 @@
  * Author: Raz
  * Server only. Mounting commands (permission was already checked by btspk_common_fnc_command):
  *   "mount"    args [kind, position]: kind "backpack" (position "back" | "side" | "under")
- *              or "vehicle" (position "roof" | "rear" | "front")
+ *              or "vehicle" (position "roof" | "inside" | "rear" | "front" | "left" | "right")
  *   "mountPos" args [position]: move it to another position on what it is mounted on
  *   "unmount"  put it down in front of you
  *   "nudge"    args [key]: move it a little ("x+" "x-" "y+" "y-" "z+" "z-", turn "r+" "r-")

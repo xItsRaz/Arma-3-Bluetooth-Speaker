@@ -6,8 +6,8 @@
  * On a person (offset is in the spine3 bone space, tune in game with "Adjust position"):
  *   "back" (on the backpack), "side" (at the hip), "under" (under the backpack): the last two are
  *   for the Bluetooth Speaker only, the Party Speaker always sits on the back
- * On a vehicle (offset from the vehicle's centre, from its bounding box):
- *   "roof", "rear", "front"
+ * On a vehicle (offset in the vehicle's model space; a tuned row if there is one, else raycasts):
+ *   "roof", "inside", "rear", "front", "left", "right"
  *
  * Arguments:
  * 0: Speaker <OBJECT>
@@ -33,12 +33,21 @@ if (_parent isKindOf "CAManBase") exitWith {
     [_entry select 1, _entry select 2, "spine3"]
 };
 
-private _box = boundingBoxReal _parent;
-(_box select 0) params ["_minX", "_minY", "_minZ"];
-(_box select 1) params ["_maxX", "_maxY", "_maxZ"];
+// Tuned spots per vehicle class: [class, position, offset, turn]. The first row whose class the
+// vehicle is a kind of (and whose position matches) wins, so list the specific classes first.
+// Collect rows in game: mount, adjust, then Mount > "Print config line" and paste it here.
+// The portable Bluetooth Speaker and the Party Speaker can use different rows: add "party" or
+// "small" as a fifth value to limit a row to one of them (default: both).
+private _tuned = [
+];
+private _kind = ["small", "party"] select _party;
+private _index = _tuned findIf {
+    _parent isKindOf (_x select 0) && {(_x select 1) == _preset} && {(_x param [4, _kind]) == _kind}
+};
+if (_index >= 0) exitWith {
+    private _row = _tuned select _index;
+    [_row select 2, _row select 3, ""]
+};
 
-switch (_preset) do {
-    case "rear": { [[0, _minY - 0.2, _minZ + 0.8], 180, ""] };
-    case "front": { [[0, _maxY - 0.8, _minZ + 1.0], 0, ""] };
-    default { [[0, 0, _maxZ + 0.05], 0, ""] }; // roof
-}
+// Everything else: snap to the real surface with raycasts
+[_speaker, _parent, _preset] call FUNC(mountSnap)

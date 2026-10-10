@@ -11,7 +11,8 @@ ADDON = Path(__file__).resolve().parent.parent / "addons" / "speaker"
 
 # (key, label, only for the Bluetooth Speaker): the Party Speaker only mounts on the back
 BACKPACK = [("back", "Back", False), ("side", "Side (hip)", True), ("under", "Under the backpack", True)]
-VEHICLE = [("roof", "Roof", False), ("rear", "Rear", False), ("front", "Front / hood", False)]
+VEHICLE = [("roof", "Roof", False), ("inside", "Inside (floor / seat)", False), ("rear", "Rear", False),
+           ("front", "Front / hood", False), ("left", "Left side", False), ("right", "Right side", False)]
 NUDGES = [("x+", "X +"), ("x-", "X -"), ("y+", "Y +"), ("y-", "Y -"), ("z+", "Z +"), ("z-", "Z -"),
           ("r+", "Turn right"), ("r-", "Turn left")]
 
@@ -69,6 +70,8 @@ def target_menu():
         action(i + 4, "mtPosBody", "Move on my body", T_CLIPPED, "", children=presets("mtpb", BACKPACK, "backpack", "mountPos")),
         action(i + 4, "mtPosVehicle", "Move on the vehicle", T_MOUNTED, "", children=presets("mtpv", VEHICLE, "vehicle", "mountPos")),
         action(i + 4, "mtAdjust", "Adjust position", T_ATTACHED, "", children=nudges),
+        action(i + 4, "mtPrint", "Print config line (log + clipboard)", T_ATTACHED,
+               "[_target] call btspk_speaker_fnc_printMount"),
         action(i + 4, "mtTakeOff", "Take off and put down", T_ATTACHED,
                "[_target, _player, 'unmount'] call btspk_speaker_fnc_send"),
     ])))
@@ -94,6 +97,8 @@ def self_menu():
         action(i, "cmPosition", "Position on my body", "true", "", children=presets("cmp", BACKPACK, "backpack", "mountPos"), extra=SELF_EXCEPTIONS),
         action(i, "cmVehicle", "Mount on a vehicle (within 6 m)", "true", "", children=presets("cmv", VEHICLE, "vehicle", "mount"), extra=SELF_EXCEPTIONS),
         action(i, "cmAdjust", "Adjust position", "true", "", children=nudges, extra=SELF_EXCEPTIONS),
+        action(i, "cmPrint", "Print config line (log + clipboard)", "true",
+               f"[{S_SPEAKER}] call btspk_speaker_fnc_printMount", extra=SELF_EXCEPTIONS),
     ]
     return "\n".join(parts) + "\n"
 
