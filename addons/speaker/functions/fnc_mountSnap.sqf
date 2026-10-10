@@ -77,8 +77,17 @@ switch (_preset) do {
             if (_alongX) then { [_edge - _dx * _s, _cy] } else { [_cx, _edge - _dy * _s] }
         };
         private _floor = _minZ + 0.35; // below this it is a wheel or the underside, not a place to rest on
+        // The bounding box is often much bigger than the body (antennas, crew, padding), so first find
+        // where the vehicle really starts: the first depth from the edge with a surface under it
+        private _s0 = -1;
+        private _z0 = 0;
+        for "_s" from 0 to (_span / 2) step 0.05 do {
+            ([_s] call _at) params ["_px", "_py"];
+            private _z = [_px, _py, _top] call _down;
+            if (_z > _floor) exitWith { _s0 = _s; _z0 = _z; };
+        };
         private _best = [];
-        for "_s" from (_halfR + 0.05) to (_span / 2) step 0.1 do {
+        for "_s" from ((_s0 max 0) + _halfR + 0.05) to (_span / 2) step 0.1 do {
             ([_s] call _at) params ["_px", "_py"];
             ([_s - _halfR] call _at) params ["_ax", "_ay"]; // the speaker's outer end
             ([_s + _halfR] call _at) params ["_bx", "_by"]; // the speaker's inner end
@@ -91,15 +100,27 @@ switch (_preset) do {
             };
         };
         if (_best isEqualTo []) then {
-            // Nothing flat found: sit it just inside the edge on whatever is there
-            ([_halfR + 0.1] call _at) params ["_px", "_py"];
-            private _zc = [_px, _py, _top] call _down;
-            if (_zc <= -1e5) then { _zc = _minZ + 0.8; };
-            _best = [[_px, _py, _zc + 0.01], _turn, ""];
+            // Nothing flat found: sit it on the first surface that is there, half over its edge at most
+            if (_s0 >= 0) then {
+                ([_s0 + _halfR * 0.6] call _at) params ["_px", "_py"];
+                private _zc = [_px, _py, _top] call _down;
+                if (_zc <= _floor) then { _zc = _z0; };
+                _best = [[_px, _py, _zc + 0.01], _turn, ""];
+            } else {
+                // No surface found at all: last resort, from the bounding box
+                ([_halfR + 0.1] call _at) params ["_px", "_py"];
+                _best = [[_px, _py, _minZ + 0.8], _turn, ""];
+            };
         };
         _result = _best;
     };
 };
+
+// What the centre ray sees, to find out why a vehicle snaps badly
+private _probe = (lineIntersectsSurfaces [_vehicle modelToWorldWorld [_cx, _cy, _top], (_vehicle modelToWorldWorld [_cx, _cy, _top]) vectorAdd [0, 0, -((_maxZ - _minZ) + 4)], _speaker, objNull, true, 8, "GEOM", "NONE"]) apply {
+    [typeOf (_x select 2), typeOf (_x select 3), (_vehicle worldToModelVisual (ASLToAGL (_x select 0))) select 2]
+};
+diag_log format ["Bluetooth Speaker: snap probe (centre ray, GEOM): %1", _probe];
 
 diag_log format ["Bluetooth Speaker: snap %1 on %2 (%3): bbox %4, centre [%5, %6], speaker half %7, result %8",
     _preset, typeOf _vehicle, getText (configOf _vehicle >> "displayName"), boundingBoxReal _vehicle,

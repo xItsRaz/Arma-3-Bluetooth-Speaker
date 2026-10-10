@@ -15,7 +15,14 @@
     private _speaker = _x;
     if (isNull _speaker) then { continue; };
     private _vehicle = _speaker getVariable ["btspk_mountedOn", objNull];
-    if (!isNull _vehicle && {alive _vehicle}) then { continue; };
+    if (!isNull _vehicle && {alive _vehicle}) then {
+        // Zeus (or anything else) pulled it off the vehicle: it is not mounted any more
+        if (attachedTo _x != _vehicle) then {
+            _x setVariable ["btspk_mountedOn", objNull, true];
+            _x setVariable ["btspk_wasMounted", false];
+        };
+        continue;
+    };
     // Mounted on something that is gone? (a null object we can't see through a variable: check the flag)
     if (isNull _vehicle && {!(_speaker getVariable ["btspk_wasMounted", false])}) then { continue; };
 
