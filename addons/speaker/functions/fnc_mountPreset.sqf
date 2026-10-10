@@ -39,6 +39,14 @@ if (_parent isKindOf "CAManBase") exitWith {
 // The portable Bluetooth Speaker and the Party Speaker can use different rows: add "party" or
 // "small" as a fifth value to limit a row to one of them (default: both).
 private _tuned = [
+    // Party Speaker
+    ["B_LSV_01_unarmed_F", "inside", [0, 0, -1.61], 0, "party"], // Polaris DAGOR
+    ["B_Quadbike_01_F", "inside", [0, 0, -0.42], 0, "party"], // Quad Bike
+    // Bluetooth Speaker
+    ["B_LSV_01_unarmed_F", "roof", [0, 0, -0.11], 0, "small"], // Polaris DAGOR
+    ["B_LSV_01_unarmed_F", "inside", [0, 0, -1.61], 0, "small"], // Polaris DAGOR
+    ["B_Quadbike_01_F", "front", [0, 0.82, -0.51], 0, "small"], // Quad Bike
+    ["B_Quadbike_01_F", "rear", [0, -1.57, -0.63], 180, "small"] // Quad Bike
 ];
 private _kind = ["small", "party"] select _party;
 private _index = _tuned findIf {
