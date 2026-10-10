@@ -61,6 +61,17 @@ switch (_command) do {
         [_speaker, _player, 0.8] call FUNC(putDown);
     };
 
+    // From Zeus: mount on any person or vehicle, or take it off and leave it where it is
+    case "mountTo": {
+        _args params [["_target", objNull, [objNull]], ["_position", ""]];
+        if !([_speaker, _target, _position] call FUNC(mountTo)) then { ["Could not mount it there"] call _tell; };
+    };
+
+    case "unmountHere": {
+        if (isNull _parent) exitWith {};
+        [_speaker, objNull, 0.8] call FUNC(putDown);
+    };
+
     case "nudge": {
         if (isNull _parent) exitWith {};
         private _key = _args param [0, ""];

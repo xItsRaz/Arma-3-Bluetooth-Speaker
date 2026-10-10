@@ -265,6 +265,89 @@ class CfgVehicles {
         armor = 8;
     };
 
+    // Eden module: synchronize it to a speaker to set it up for the mission (volume, mount, song)
+    class Logic;
+    class Module_F: Logic {
+        class AttributesBase {
+            class Edit;
+            class Combo;
+            class Checkbox;
+            class ModuleDescription;
+        };
+        class ModuleDescription {
+        };
+    };
+    class GVAR(moduleSetup): Module_F {
+        scope = 2;
+        displayName = "Speaker setup";
+        category = "NO_CATEGORY";
+        function = QFUNC(moduleSetup);
+        functionPriority = 1;
+        isGlobal = 0; // runs on the server only
+        isTriggerActivated = 0;
+        isDisposable = 0;
+        is3DEN = 0;
+        class Attributes: AttributesBase {
+            class btspk_mod_autoplay: Checkbox {
+                property = "btspk_mod_autoplay";
+                displayName = "Start playing";
+                tooltip = "The speaker starts playing when the mission starts";
+                typeName = "BOOL";
+                defaultValue = "false";
+            };
+            class btspk_mod_track: Edit {
+                property = "btspk_mod_track";
+                displayName = "Song number";
+                tooltip = "Which song to start with (1 = the first song of the playlist)";
+                typeName = "NUMBER";
+                defaultValue = "1";
+            };
+            class btspk_mod_volume: Combo {
+                property = "btspk_mod_volume";
+                displayName = "Volume";
+                typeName = "NUMBER";
+                defaultValue = "4";
+                class Values {
+                    class v1 { name = "1 (quietest)"; value = 1; };
+                    class v2 { name = "2"; value = 2; };
+                    class v3 { name = "3"; value = 3; };
+                    class v4 { name = "4 (normal)"; value = 4; };
+                    class v5 { name = "5 (loudest)"; value = 5; };
+                };
+            };
+            class btspk_mod_attachTo: Edit {
+                property = "btspk_mod_attachTo";
+                displayName = "Mount on (variable name)";
+                tooltip = "The variable name of a vehicle or a person (set it in the object's Init attributes) to mount the speaker on. Empty = leave it where it is";
+                typeName = "STRING";
+                defaultValue = """""";
+            };
+            class btspk_mod_position: Combo {
+                property = "btspk_mod_position";
+                displayName = "Mounting position";
+                tooltip = "Vehicle: roof, inside, rear, front, left, right. Person: back (the Bluetooth Speaker can also use side and under)";
+                typeName = "STRING";
+                defaultValue = """""";
+                class Values {
+                    class pDefault { name = "Default (roof / back)"; value = ""; };
+                    class pRoof { name = "Vehicle: roof"; value = "roof"; };
+                    class pInside { name = "Vehicle: inside"; value = "inside"; };
+                    class pRear { name = "Vehicle: rear"; value = "rear"; };
+                    class pFront { name = "Vehicle: front"; value = "front"; };
+                    class pLeft { name = "Vehicle: left side"; value = "left"; };
+                    class pRight { name = "Vehicle: right side"; value = "right"; };
+                    class pBack { name = "Person: back"; value = "back"; };
+                    class pSide { name = "Person: side (hip)"; value = "side"; };
+                    class pUnder { name = "Person: under the backpack"; value = "under"; };
+                };
+            };
+            class ModuleDescription: ModuleDescription {};
+        };
+        class ModuleDescription: ModuleDescription {
+            description = "Synchronize this module to one or more Bluetooth Speakers to set them up for the mission.";
+        };
+    };
+
     // Self-interaction: place / clip a speaker from your inventory, mute speakers just for you
     class Man;
     class CAManBase: Man {

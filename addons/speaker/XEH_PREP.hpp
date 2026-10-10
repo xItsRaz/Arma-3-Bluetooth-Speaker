@@ -15,6 +15,8 @@ PREP(mountCheck);
 PREP(mountCommand);
 PREP(mountPreset);
 PREP(mountSnap);
+PREP(mountTo);
+PREP(moduleSetup);
 PREP(modifyVolume);
 PREP(pickup);
 PREP(place);
