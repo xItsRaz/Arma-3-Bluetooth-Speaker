@@ -10,12 +10,23 @@
 //!   room size                             -> the size of the room you are in, in metres (shapes the echo)
 //!   stop id | stop_all | master v | level id | playing
 //!
+//! Spotify (see spotify.rs):
+//!   spotify_linked                        -> "1" when this PC has a linked account
+//!   spotify_link | spotify_unlink         -> browser login (answer: sp_linked callback) / forget it
+//!   spotify_start id name gain range x y z
+//!                                         -> this speaker becomes a Spotify Connect device
+//!   spotify_cmd id action arg             -> play | pause | next | prev | load (arg: link or URI)
+//!   spotify_follow id uri position_ms playing gain range x y z
+//!                                         -> Listen Together: play a host's track from your account
+//!   spotify_stop id
+//!
 //! Callbacks (the ExtensionCallback event, name "btspk_speaker"): function "started" | "ended" |
 //! "error", data = the voice id (for "error": "id|reason").
 
 mod decode;
 mod engine;
 mod mixer;
+mod spotify;
 
 use std::collections::HashMap;
 use std::fs::File;
@@ -37,7 +48,7 @@ const MAX_DOWNLOAD: u64 = 200 * 1024 * 1024;
 const CACHE_TRACKS: usize = 6;
 
 #[arma]
-fn init() -> Extension {
+pub fn init() -> Extension {
     paths::pin_module();
     Extension::build()
         .version(env!("CARGO_PKG_VERSION").to_string())
@@ -51,6 +62,19 @@ fn init() -> Extension {
         .command("master", cmd_master)
         .command("level", cmd_level)
         .command("playing", cmd_playing)
+        .command("spotify_linked", || spotify::is_linked() as u8)
+        .command("spotify_link", cmd_spotify_link)
+        .command("spotify_unlink", || {
+            spotify::unlink();
+            "ok"
+        })
+        .command("spotify_start", cmd_spotify_start)
+        .command("spotify_cmd", cmd_spotify_cmd)
+        .command("spotify_follow", cmd_spotify_follow)
+        .command("spotify_stop", |id: String| {
+            spotify::stop(&id);
+            "ok"
+        })
         .finish()
 }
 
@@ -133,6 +157,7 @@ fn cmd_voice(id: String, x: f32, y: f32, z: f32, gain: f32, range: f32, muffle: 
 
 fn cmd_stop(id: String) -> String {
     generations().lock().unwrap().remove(&id);
+    spotify::stop(&id);
     if let Ok(e) = engine::engine() {
         e.mixer().stop(&id);
     }
@@ -141,6 +166,7 @@ fn cmd_stop(id: String) -> String {
 
 fn cmd_stop_all() -> String {
     generations().lock().unwrap().clear();
+    spotify::stop_all();
     if let Ok(e) = engine::engine() {
         e.mixer().stop_all();
     }
@@ -175,6 +201,39 @@ fn cmd_playing() -> String {
     engine::engine().map_or(0, |e| e.mixer().voice_count()).to_string()
 }
 
+fn cmd_spotify_link(ctx: Context) -> &'static str {
+    ensure_events(ctx);
+    spotify::link();
+    "ok"
+}
+
+#[allow(clippy::too_many_arguments)]
+fn cmd_spotify_start(ctx: Context, id: String, name: String, gain: f32, range: f32, x: f32, y: f32, z: f32) -> String {
+    ensure_events(ctx);
+    let params = VoiceParams { pos: [x, y, z], gain, range, ..Default::default() };
+    match spotify::start(&id, &name, params) {
+        Ok(()) => "ok".into(),
+        Err(e) => format!("error:{e}"),
+    }
+}
+
+fn cmd_spotify_cmd(id: String, action: String, arg: String) -> String {
+    match spotify::control(&id, &action, &arg) {
+        Ok(()) => "ok".into(),
+        Err(e) => format!("error:{e}"),
+    }
+}
+
+#[allow(clippy::too_many_arguments)]
+fn cmd_spotify_follow(ctx: Context, id: String, uri: String, position_ms: f64, playing: bool, gain: f32, range: f32, x: f32, y: f32, z: f32) -> String {
+    ensure_events(ctx);
+    let params = VoiceParams { pos: [x, y, z], gain, range, ..Default::default() };
+    match spotify::follow(&id, &uri, position_ms.max(0.0) as u32, playing, params) {
+        Ok(()) => "ok".into(),
+        Err(e) => format!("error:{e}"),
+    }
+}
+
 /// Messages for Arma: (function, data). One thread owns the Context (it can't be cloned) and sends
 /// them; the first `play` call hands it over.
 fn event_sender() -> &'static OnceLock<Mutex<Sender<(String, String)>>> {
@@ -182,7 +241,7 @@ fn event_sender() -> &'static OnceLock<Mutex<Sender<(String, String)>>> {
     &SENDER
 }
 
-fn emit(function: &str, data: String) {
+pub(crate) fn emit(function: &str, data: String) {
     if let Some(tx) = event_sender().get() {
         let _ = tx.lock().unwrap().send((function.to_string(), data));
     }
@@ -340,7 +399,7 @@ mod tests {
         let _ = ext.call("listener", args(&["0", "0", "0", "0", "1", "0"]));
 
         // A missing file comes back as an "error" callback with the voice id
-        let _ = ext.call("play", args(&["missing", "no_such_song.ogg", "0", "1", "75", "0", "3", "0"]));
+        let _ = ext.call("play", args(&["\"missing\"", "\"no_such_song.ogg\"", "0", "1", "75", "0", "3", "0"]));
         let error: Handled<String, String> = ext.callback_handler(
             |_, function, data| if function == "error" { Handled::Ok(format!("{data:?}")) } else { Handled::Continue },
             Duration::from_secs(5),
@@ -362,7 +421,7 @@ mod tests {
             return;
         };
         let path = song.canonicalize().unwrap();
-        let (queued, _) = ext.call("play", args(&["song", path.to_str().unwrap(), "5", "1", "75", "0", "3", "0"]));
+        let (queued, _) = ext.call("play", args(&["\"song\"", &format!("\"{}\"", path.to_str().unwrap()), "5", "1", "75", "0", "3", "0"]));
         assert_eq!(queued, "queued");
 
         let started: Handled<String, String> = ext.callback_handler(
@@ -377,10 +436,10 @@ mod tests {
         assert_eq!(ext.call("playing", None).0, "1");
 
         std::thread::sleep(Duration::from_millis(800));
-        let level: f32 = ext.call("level", args(&["song"])).0.parse().unwrap();
+        let level: f32 = ext.call("level", args(&["\"song\""])).0.parse().unwrap();
         assert!(level > 0.0, "silence (level {level})");
 
-        let _ = ext.call("stop", args(&["song"]));
+        let _ = ext.call("stop", args(&["\"song\""]));
         assert_eq!(ext.call("playing", None).0, "0");
     }
 }

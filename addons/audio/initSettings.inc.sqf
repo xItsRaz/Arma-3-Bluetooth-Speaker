@@ -99,3 +99,28 @@
     [0.1, 2, 0.5, 1],
     1
 ] call CBA_fnc_addSetting;
+
+[
+    QGVAR(allowSpotify), "CHECKBOX",
+    ["Allow Spotify", "Players can play their own Spotify (Premium) through a speaker. Needs the sound extension on their PC."],
+    ["Bluetooth Speaker", "Spotify"],
+    true,
+    1
+] call CBA_fnc_addSetting;
+
+[
+    QGVAR(spotifyName), "EDITBOX",
+    ["Spotify device name", "What your speaker is called in the Spotify app's device list. A second speaker you play gets a number after it."],
+    ["Bluetooth Speaker", "Spotify"],
+    "Arma Speaker",
+    0
+] call CBA_fnc_addSetting;
+
+[
+    QGVAR(listenTogether), "CHECKBOX",
+    ["Listen Together", "When another player plays Spotify on a speaker, play the same song at the same moment from your own Spotify account (Premium, linked on this PC). The audio is never sent between players."],
+    ["Bluetooth Speaker", "Spotify"],
+    true,
+    0,
+    { call FUNC(resyncAll) }
+] call CBA_fnc_addSetting;

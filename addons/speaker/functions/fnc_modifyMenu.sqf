@@ -31,5 +31,5 @@ if !(_target getVariable [VAR_PLAYING, false]) exitWith {
     _actionData set [1, ["Speaker", format ["Speaker (%1)", _battery]] select (_battery != "")];
 };
 
-private _title = getArray (configFile >> QEGVAR(audio,playlist) >> "titles") param [_target getVariable [VAR_TRACK, 0], "?"];
+private _title = [_target] call EFUNC(audio,title);
 _actionData set [1, format ["Speaker: %1 (vol %2%3)", _title, _target getVariable [VAR_VOLUME, VOLUME_DEFAULT], [", " + _battery, ""] select (_battery == "")]];

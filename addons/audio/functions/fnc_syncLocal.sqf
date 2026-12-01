@@ -31,10 +31,14 @@ if (_state isEqualTo []) then {
 };
 _state params ["_playing", "_index", "_start", ["_volume", VOLUME_DEFAULT]];
 
-[_speaker] call FUNC(extStop);
 private _source = _speaker getVariable [VAR_SOURCE, objNull];
 if (!isNull _source) then { deleteVehicle _source; };
 _speaker setVariable [VAR_SOURCE, objNull];
+
+// Spotify: the host's PC runs the device, everyone else may Listen Together
+if (IS_SPOTIFY(_speaker)) exitWith { [_speaker, _playing] call FUNC(spSync); };
+[_speaker] call FUNC(spStop);
+[_speaker] call FUNC(extStop);
 
 if (!_playing || {GVAR(muteAll)}) exitWith {};
 

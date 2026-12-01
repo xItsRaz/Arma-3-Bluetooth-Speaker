@@ -22,6 +22,15 @@
 #define VAR_SOURCE  "btspk_soundSource"
 #define VAR_VOLUME  "btspk_volume"
 
+// Source: "packed" (songs in the mod) or "spotify". Spotify is hosted by one player's PC (the
+// Connect device); the server keeps what it plays so others can Listen Together.
+#define VAR_SRC          "btspk_src"
+#define VAR_SP_HOST      "btspk_spHost"
+#define VAR_SP_HOST_NAME "btspk_spHostName"
+// [uri, title, artist, durationMs, playing, positionMs, NOW when positionMs was true]
+#define VAR_SP_STATE     "btspk_spState"
+#define IS_SPOTIFY(obj)  ((obj getVariable [VAR_SRC, "packed"]) == "spotify")
+
 // Volume levels 1-5 (sound classes <track>_v1 .. _v5, see tools/build_playlist.py)
 #define VOLUME_DEFAULT 4
 #define VOLUME_MAX     5

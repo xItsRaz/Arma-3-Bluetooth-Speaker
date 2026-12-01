@@ -9,12 +9,19 @@
  * 0: Speaker <OBJECT>
  * 1: Command <STRING> ("play", "stop", "next", "prev", "track", "volume")
  * 2: Command arguments <ANY> ("track": index, "volume": level 1-5)
+ * 3: Player who sent it <OBJECT> (default: objNull)
+ *
+ * Spotify speakers, and "source" / "splink" / "spstate", go to btspk_audio_fnc_spCommand.
  *
  * Return Value:
  * None
  */
 
-params ["_speaker", "_command", ["_args", []]];
+params ["_speaker", "_command", ["_args", []], ["_player", objNull]];
+
+if (_command in ["source", "splink", "spstate"] || {IS_SPOTIFY(_speaker)}) exitWith {
+    [_speaker, _command, _args, _player] call FUNC(spCommand);
+};
 
 private _tracks = getArray (configFile >> QGVAR(playlist) >> "tracks");
 private _count = count _tracks;

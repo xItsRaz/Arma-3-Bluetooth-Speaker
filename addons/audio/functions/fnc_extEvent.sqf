@@ -15,7 +15,9 @@
 
 params ["_name", "_function", "_data"];
 
-if (_name != "btspk_speaker" || {_function != "error"}) exitWith {};
+if (_name != "btspk_speaker") exitWith {};
+if (_function select [0, 3] == "sp_") exitWith { [_function, _data] call FUNC(spEvent); };
+if (_function != "error") exitWith {};
 
 private _parts = _data splitString "|";
 private _speaker = objectFromNetId (_parts param [0, ""]);

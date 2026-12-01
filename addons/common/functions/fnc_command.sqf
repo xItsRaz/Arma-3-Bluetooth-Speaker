@@ -10,6 +10,7 @@
  * 1: Player who sent it <OBJECT>
  * 2: Command <STRING>
  *    Playback: "play", "stop", "next", "prev", "track" (args: index), "volume" (args: 1-5)
+ *    Spotify: "source" (args: "spotify" / "packed"), "splink" (args: link), "spstate" (host only)
  *    Party Link: "link", "unlink"
  *    Mounting: "mount", "mountPos", "unmount", "nudge", "mountTo" (Zeus), "unmountHere" (Zeus) (see btspk_speaker_fnc_mountCommand)
  *    Battery: "plug", "unplug", "bank" (args: power bank rounds)
@@ -25,6 +26,12 @@ params [["_speaker", objNull, [objNull]], ["_player", objNull, [objNull]], ["_co
 TRACE_4("command",_speaker,_player,_command,_args);
 
 if (!isServer || {isNull _speaker} || {isNull _player}) exitWith {};
+
+// The Spotify host's PC reports what the phone plays, from anywhere on the map
+if (_command == "spstate") exitWith {
+    if (getPlayerUID _player != (_speaker getVariable [VAR_SP_HOST, ""])) exitWith {};
+    [_speaker, _command, _args, _player] call EFUNC(audio,command);
+};
 
 private _isAdmin = [_player] call FUNC(isAdmin);
 if (!_isAdmin && {_player distance _speaker > GVAR(maxUseDistance)}) exitWith {
@@ -46,16 +53,18 @@ switch (_command) do {
     case "next";
     case "prev";
     case "track";
-    case "volume": {
+    case "volume";
+    case "source";
+    case "splink": {
         // A linked speaker controls its whole Party Link group through the leader
         private _target = _speaker getVariable [VAR_LEADER, objNull];
         if (isNull _target) then { _target = _speaker; };
         if !([_target, _player] call FUNC(canControl)) exitWith { [_target] call _deny; };
         // An empty battery can't start music (stop and volume still work)
-        if (_command in ["play", "next", "prev", "track"] && {_target getVariable [VAR_DEAD, false]}) exitWith {
+        if ((_command in ["play", "next", "prev", "track", "splink"] || {_args isEqualTo "spotify"}) && {_target getVariable [VAR_DEAD, false]}) exitWith {
             [_player, "The battery is empty"] call FUNC(notify);
         };
-        [_target, _command, _args] call EFUNC(audio,command);
+        [_target, _command, _args, _player] call EFUNC(audio,command);
     };
 
     case "link";

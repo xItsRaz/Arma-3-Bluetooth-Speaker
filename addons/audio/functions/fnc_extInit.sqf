@@ -18,6 +18,9 @@ GVAR(extIndex) = 0;
 GVAR(extIndoor) = false;  // are you under a roof (set from the room measurement)
 GVAR(extRoomTick) = 0;
 GVAR(extRoomSent) = -100; // last room size sent to the extension
+GVAR(spLinked) = false;      // a Spotify account is linked on this PC
+GVAR(spHinted) = false;      // told you once how to hear other players' Spotify
+GVAR(spSpeakers) = createHashMap; // net id -> speaker, for speakers this PC plays Spotify for
 
 // "" means the extension is not installed (or was blocked, e.g. by BattlEye)
 // (the array form: this extension only answers calls made as [command, [args]])
@@ -34,7 +37,8 @@ if (_answer select [0, 3] == "ok:") then {
         waitUntil { !isNull findDisplay 46 };
         findDisplay 46 displayAddEventHandler ["Unload", { "btspk_speaker" callExtension ["stop_all", []]; }];
     };
-    diag_log format ["Bluetooth Speaker: sound extension active (%1)", _answer];
+    GVAR(spLinked) = (("btspk_speaker" callExtension ["spotify_linked", []]) select 0) == "1";
+    diag_log format ["Bluetooth Speaker: sound extension active (%1), Spotify linked: %2", _answer, GVAR(spLinked)];
     addMissionEventHandler ["ExtensionCallback", { _this call FUNC(extEvent) }];
     [LINKFUNC(extTick), 0.05] call CBA_fnc_addPerFrameHandler;
 } else {

@@ -12,8 +12,13 @@
  * None
  */
 
-// Forget speakers that were deleted
+// Forget speakers that were deleted; a deleted Spotify speaker's device must be shut down
 GVAR(extVoices) = GVAR(extVoices) select {!isNull _x};
+private _gone = keys GVAR(spSpeakers) select {isNull (GVAR(spSpeakers) get _x)};
+{
+    "btspk_speaker" callExtension ["spotify_stop", [_x]];
+    GVAR(spSpeakers) deleteAt _x;
+} forEach _gone;
 if (GVAR(extVoices) isEqualTo []) exitWith {};
 
 private _eye = AGLToASL positionCameraToWorld [0, 0, 0];

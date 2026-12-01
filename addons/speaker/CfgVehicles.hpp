@@ -78,10 +78,49 @@ class CfgVehicles {
 
                     class GVAR(playlist) {
                         displayName = "Pick a song";
-                        condition = "count getArray (configFile >> 'btspk_audio_playlist' >> 'tracks') > 0 && {[_target, _player] call btspk_common_fnc_canControl}";
+                        condition = "(_target getVariable ['btspk_src', 'packed']) != 'spotify' && {count getArray (configFile >> 'btspk_audio_playlist' >> 'tracks') > 0 && {[_target, _player] call btspk_common_fnc_canControl}}";
                         exceptions[] = {"isNotInside", "isNotSitting"};
                         statement = "";
                         insertChildren = QUOTE(_this call FUNC(playlistChildren));
+                    };
+
+                    // Spotify (needs the sound extension; the server can turn it off)
+                    class GVAR(spotify) {
+                        displayName = "Spotify";
+                        condition = "!isNil 'btspk_audio_extReady' && {btspk_audio_extReady} && {btspk_audio_allowSpotify}";
+                        exceptions[] = {"isNotInside", "isNotSitting"};
+                        statement = "";
+
+                        class GVAR(spOn) {
+                            displayName = "Play my Spotify on this speaker";
+                            condition = "((_target getVariable ['btspk_src', 'packed']) != 'spotify' || {(_target getVariable ['btspk_spHost', '']) != getPlayerUID _player}) && {[_target, _player] call btspk_common_fnc_canControl}";
+                            exceptions[] = {"isNotInside", "isNotSitting"};
+                            statement = "[_target, _player, 'source', 'spotify'] call btspk_speaker_fnc_send";
+                        };
+                        class GVAR(spLinkPlay) {
+                            displayName = "Play a Spotify link...";
+                            condition = "(_target getVariable ['btspk_src', 'packed']) == 'spotify' && {[_target, _player] call btspk_common_fnc_canControl}";
+                            exceptions[] = {"isNotInside", "isNotSitting"};
+                            statement = QUOTE([_target] call FUNC(spLinkDialog));
+                        };
+                        class GVAR(spOff) {
+                            displayName = "Back to the speaker's own songs";
+                            condition = "(_target getVariable ['btspk_src', 'packed']) == 'spotify' && {[_target, _player] call btspk_common_fnc_canControl}";
+                            exceptions[] = {"isNotInside", "isNotSitting"};
+                            statement = "[_target, _player, 'source', 'packed'] call btspk_speaker_fnc_send";
+                        };
+                        class GVAR(spAccount) {
+                            displayName = "Link my Spotify account (browser)";
+                            condition = "!btspk_audio_spLinked";
+                            exceptions[] = {"isNotInside", "isNotSitting"};
+                            statement = "[] call btspk_audio_fnc_spLink";
+                        };
+                        class GVAR(spUnlink) {
+                            displayName = "Unlink my Spotify account";
+                            condition = "btspk_audio_spLinked";
+                            exceptions[] = {"isNotInside", "isNotSitting"};
+                            statement = "[true] call btspk_audio_fnc_spLink";
+                        };
                     };
 
                     class GVAR(volume) {

@@ -1,12 +1,14 @@
 //! The 3D mixer: pure DSP with no audio device, so it can be unit tested.
 //!
-//! Every voice is a mono track. For each audio block the mixer works out, from the listener and
+//! Every voice is mono: a decoded track, or a live stream (Spotify) that another thread fills.
+//! For each audio block the mixer works out, from the listener and
 //! the voice position: distance gain (full close up, reaching zero at the voice's range),
 //! left/right pan, a low-pass filter (distance + muffling through walls) and a reverb send.
 
-use std::collections::HashMap;
+use std::collections::{HashMap, VecDeque};
 use std::f32::consts::PI;
-use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{Arc, Mutex};
 
 /// Distance (m) inside which a voice plays at full volume.
 const REFERENCE_DISTANCE: f32 = 1.0;
@@ -47,9 +49,54 @@ impl Default for VoiceParams {
     }
 }
 
+/// Mono samples at the mixer's rate, written by a producer thread (the Spotify player) and read
+/// by the mixer. Running dry plays silence; a stream never "ends" on its own.
+#[derive(Default)]
+pub struct StreamBuffer {
+    queue: Mutex<VecDeque<f32>>,
+    closed: AtomicBool,
+}
+
+impl StreamBuffer {
+    pub fn push(&self, samples: &[f32]) {
+        self.queue.lock().unwrap_or_else(|e| e.into_inner()).extend(samples.iter().copied());
+    }
+
+    pub fn len(&self) -> usize {
+        self.queue.lock().unwrap_or_else(|e| e.into_inner()).len()
+    }
+
+    /// Drops what is queued (pause, seek, new track: the old audio must not play on).
+    pub fn clear(&self) {
+        self.queue.lock().unwrap_or_else(|e| e.into_inner()).clear();
+    }
+
+    /// The voice is gone: the producer stops waiting for room.
+    pub fn close(&self) {
+        self.closed.store(true, Ordering::Relaxed);
+        self.clear();
+    }
+
+    pub fn is_closed(&self) -> bool {
+        self.closed.load(Ordering::Relaxed)
+    }
+
+    /// Fills `out`, silence for what is missing.
+    fn pull(&self, out: &mut [f32]) {
+        let mut queue = self.queue.lock().unwrap_or_else(|e| e.into_inner());
+        for sample in out.iter_mut() {
+            *sample = queue.pop_front().unwrap_or(0.0);
+        }
+    }
+}
+
+enum Source {
+    Track { data: Arc<Vec<f32>>, position: usize },
+    Stream(Arc<StreamBuffer>),
+}
+
 struct Voice {
-    data: Arc<Vec<f32>>,
-    position: usize,
+    source: Source,
     params: VoiceParams,
     gain_left: f32,
     gain_right: f32,
@@ -300,12 +347,24 @@ impl Mixer {
 
     /// Starts (or restarts) a voice. `start_frame` is where in the track to begin.
     pub fn play(&mut self, id: &str, data: Arc<Vec<f32>>, start_frame: usize, params: VoiceParams) {
+        let position = start_frame.min(data.len());
+        self.insert(id, Source::Track { data, position }, params);
+    }
+
+    /// Starts (or replaces) a live stream voice.
+    pub fn play_stream(&mut self, id: &str, buffer: Arc<StreamBuffer>, params: VoiceParams) {
+        self.insert(id, Source::Stream(buffer), params);
+    }
+
+    fn insert(&mut self, id: &str, source: Source, params: VoiceParams) {
         let t = targets(&self.listener, &params);
+        if let Some(Voice { source: Source::Stream(old), .. }) = self.voices.get(id) {
+            old.close();
+        }
         self.voices.insert(
             id.to_string(),
             Voice {
-                position: start_frame.min(data.len()),
-                data,
+                source,
                 params,
                 // Start at the right volume so there is no fade-in click from silence
                 gain_left: t.left,
@@ -324,15 +383,25 @@ impl Mixer {
     }
 
     pub fn stop(&mut self, id: &str) {
-        self.voices.remove(id);
+        if let Some(Voice { source: Source::Stream(buffer), .. }) = self.voices.remove(id) {
+            buffer.close();
+        }
     }
 
     pub fn stop_all(&mut self) {
-        self.voices.clear();
+        for (_, voice) in self.voices.drain() {
+            if let Source::Stream(buffer) = voice.source {
+                buffer.close();
+            }
+        }
     }
 
     #[cfg(test)]
     pub fn is_playing(&self, id: &str) -> bool {
+        self.voices.contains_key(id)
+    }
+
+    pub fn has_voice(&self, id: &str) -> bool {
         self.voices.contains_key(id)
     }
 
@@ -361,20 +430,29 @@ impl Mixer {
         let listener = self.listener;
         let rate = self.sample_rate as f32;
         let mut finished = Vec::new();
+        let mut streamed = vec![0.0f32; frames];
 
         for (id, voice) in self.voices.iter_mut() {
+            if let Source::Stream(buffer) = &voice.source {
+                buffer.pull(&mut streamed);
+            }
             let t = targets(&listener, &voice.params);
             let coefficient = 1.0 - (-2.0 * PI * t.cutoff.min(rate * 0.45) / rate).exp();
             let (start_left, start_right, start_send) = (voice.gain_left, voice.gain_right, voice.send);
             let mut energy = 0.0f32;
 
             for i in 0..frames {
-                if voice.position >= voice.data.len() {
-                    finished.push(id.clone());
-                    break;
-                }
-                let sample = voice.data[voice.position];
-                voice.position += 1;
+                let sample = match &mut voice.source {
+                    Source::Track { data, position } => {
+                        if *position >= data.len() {
+                            finished.push(id.clone());
+                            break;
+                        }
+                        *position += 1;
+                        data[*position - 1]
+                    }
+                    Source::Stream(_) => streamed[i],
+                };
                 energy += sample * sample;
 
                 // Gains move smoothly over the block so changes never click
@@ -564,6 +642,24 @@ mod tests {
         let wall = targets(&l, &VoiceParams { muffle: 0.9, ..at(0.0, 5.0, 75.0) });
         assert!(glass.cutoff > 2500.0 && glass.cutoff < 6000.0, "{}", glass.cutoff);
         assert!(wall.cutoff < 900.0, "{}", wall.cutoff);
+    }
+
+    #[test]
+    fn streams_play_what_is_pushed_and_never_end() {
+        let rate = 48000;
+        let mut m = Mixer::new(rate);
+        let buffer = Arc::new(StreamBuffer::default());
+        m.play_stream("s", buffer.clone(), at(0.0, 2.0, 75.0));
+        let mut out = vec![0.0; 2048];
+        m.render(&mut out); // nothing queued yet: silence, still playing
+        assert!(m.is_playing("s") && rms(&out, 0) < 0.01);
+        buffer.push(&sine(1024, rate, 440.0));
+        m.render(&mut out);
+        assert!(rms(&out, 0) > 0.05);
+        assert_eq!(buffer.len(), 0);
+        assert!(m.take_ended().is_empty());
+        m.stop("s");
+        assert!(buffer.is_closed());
     }
 
     #[test]

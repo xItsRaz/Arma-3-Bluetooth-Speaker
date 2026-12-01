@@ -18,6 +18,16 @@ symphonia = { version = "0.6.1", features = ["mp3", "ogg", "vorbis", "flac", "wa
 # Windows-native TLS (schannel): no C compiler needed to build
 ureq = { version = "3.4.2", default-features = false, features = ["native-tls-no-default"] }
 
+# Spotify Connect (phase 8). native-tls = Windows schannel, libmdns = pure Rust zeroconf
+librespot-core = { version = "0.8.0", default-features = false, features = ["native-tls"] }
+librespot-playback = { version = "0.8.0", default-features = false, features = ["native-tls"] }
+librespot-connect = { version = "0.8.0", default-features = false, features = ["native-tls"] }
+librespot-discovery = { version = "0.8.0", default-features = false, features = ["with-libmdns", "native-tls"] }
+librespot-metadata = { version = "0.8.0", default-features = false, features = ["native-tls"] }
+librespot-oauth = { version = "0.8.0", default-features = false, features = ["native-tls"] }
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "sync", "time"] }
+futures-util = "0.3"
+
 [profile.release]
 opt-level = 3
 lto = true

@@ -15,7 +15,6 @@ params ["_target"];
 private _owner = _target getVariable [VAR_OWNER_NAME, ""];
 private _leader = _target getVariable [VAR_LEADER, objNull];
 private _followers = count ((_target getVariable [VAR_FOLLOWERS, []]) select {!isNull _x});
-private _titles = getArray (configFile >> QEGVAR(audio,playlist) >> "titles");
 
 private _link = "not linked";
 if (_followers > 0) then { _link = format ["main speaker + %1 linked", _followers]; };
@@ -32,7 +31,7 @@ hint format ["Bluetooth Speaker\n\nOwner: %1\nLocked: %2\nParty Link: %3\nVolume
     ["no", "yes"] select (_owner != "" && {_target getVariable [VAR_LOCKED, true]}),
     _link,
     _target getVariable [VAR_VOLUME, VOLUME_DEFAULT],
-    ["nothing", _titles param [_target getVariable [VAR_TRACK, 0], "?"]] select (_target getVariable [VAR_PLAYING, false]),
+    ["nothing", [_target] call EFUNC(audio,title)] select (_target getVariable [VAR_PLAYING, false]),
     _battery,
     _condition
 ];

@@ -19,6 +19,8 @@ This project (see `LICENSE`) is licensed under the GNU General Public License, v
 |---|---|
 | [arma-rs](https://github.com/BrettMayson/arma-rs) | MIT |
 | [cpal](https://github.com/RustAudio/cpal) | Apache-2.0 |
+| [librespot](https://github.com/librespot-org/librespot) (core, playback, connect, discovery, metadata, oauth) | MIT |
+| [Tokio](https://github.com/tokio-rs/tokio) | MIT |
 | [Symphonia](https://github.com/pdeljanov/Symphonia) | MPL-2.0 |
 | [ureq](https://github.com/algesten/ureq) | MIT or Apache-2.0 |
 | [native-tls](https://github.com/sfackler/rust-native-tls) | MIT or Apache-2.0 |
